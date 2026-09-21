@@ -1,0 +1,721 @@
+﻿<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tool Tamponamento">
+<meta name="theme-color" content="#FAF9F7">
+<script data-iphone="sentinella">
+(function(){
+var h=document.documentElement, msg="";
+function ha(c){ return (" "+h.className+" ").indexOf(" "+c+" ")>=0; }
+// L'errore puo' arrivare prima che l'avviso esista — uno script in <head> che
+// non si lascia leggere —: il messaggio si tiene da parte e si scrive quando
+// la pagina c'e'.
+function scrivi(){
+  var e=document.getElementById("nmerr");
+  if(e&&msg) e.textContent="Errore del motore: "+msg;
+}
+function ko(m){
+  if(m&&!msg) msg=m;
+  if(!ha("motore-ko")) h.className+=" motore-ko";
+  scrivi();
+}
+h.className+=" js";
+window.onerror=function(m,src,riga,col){
+  m=String(m);
+  if(/^Script error\.?$/.test(m)) m="il browser non ne mostra il dettaglio (\u00abScript error.\u00bb)";
+  ko(m+(riga?" (riga "+riga+(col?", colonna "+col:"")+")":""));
+};
+document.addEventListener("DOMContentLoaded",function(){
+  if(!ha("motore-ok")) ko(msg||"il motore non ha completato l'avvio"); else scrivi();
+});
+})();
+</script>
+<title>Versamento pericardico — triage del tamponamento</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  :root {
+    --bg:#FAF9F7; --surface:#FFFFFF; --surface-alt:#F3F2EF;
+    --border:rgba(11,11,11,0.10); --border-strong:rgba(11,11,11,0.18);
+    --text-primary:#0B0B0B; --text-secondary:#52514E; --text-muted:#76746F;
+    --accent-blue:#2A78D6;   --accent-blue-bg:#E6F1FB;   --accent-blue-border:#B5D4F4;
+    --accent-amber:#BA7517;  --accent-amber-bg:#FAEEDA;  --accent-amber-border:#FAC775;
+    --accent-red:#A32D2D;    --accent-red-bg:#FCEBEB;    --accent-red-border:#F7C1C1;
+    --accent-green:#3B6D11;  --accent-green-bg:#EAF3DE;  --accent-green-border:#C0DD97;
+    --cor-1:#3B8E5A; --cor-2a:#E0A82E; --cor-2b:#DE7E3C; --cor-3:#B33A3A;
+    --k0:#2E7D4F; --k0-bg:#E2F3E8; --k0-bd:#A6D9B8;
+    --k1:#2A78D6; --k1-bg:#E3EFFB; --k1-bd:#A9CBF1;
+    --k2:#8A6A00; --k2-bg:#FBF3C8; --k2-bd:#EBD56C;
+    --k3:#B45309; --k3-bg:#FDEBD8; --k3-bd:#F4BD85;
+    --k4:#A32D2D; --k4-bg:#FCE3E3; --k4-bd:#F0A9A9;
+    --grid:rgba(42,120,214,.08);
+    --font:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --display:'IBM Plex Sans Condensed','Arial Narrow',-apple-system,'Segoe UI',sans-serif;
+    --mono:'IBM Plex Mono',ui-monospace,Consolas,'Courier New',monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#111418; --surface:#181C22; --surface-alt:#20252D;
+      --border:rgba(255,255,255,.10); --border-strong:rgba(255,255,255,.19);
+      --text-primary:#E7EAEE; --text-secondary:#B8BEC7; --text-muted:#949BA5;
+      --accent-blue:#72AAEE;   --accent-blue-bg:#18283A;   --accent-blue-border:#2E4B6C;
+      --accent-amber:#E3A94F;  --accent-amber-bg:#30250F;  --accent-amber-border:#5D4719;
+      --accent-red:#EF8E8E;    --accent-red-bg:#361B1B;    --accent-red-border:#6B3232;
+      --accent-green:#95C873;  --accent-green-bg:#1C2A13;  --accent-green-border:#3C5626;
+      --k0:#8FD3A8; --k0-bg:#132B1D; --k0-bd:#2D5A3E;
+      --k1:#8EC0F5; --k1-bg:#16283C; --k1-bd:#2F5378;
+      --k2:#EDD36A; --k2-bg:#2C260C; --k2-bd:#5E5120;
+      --k3:#F3B27A; --k3-bg:#33210F; --k3-bd:#6B4524;
+      --k4:#F29A9A; --k4-bg:#361B1B; --k4-bd:#6B3232;
+      --grid:rgba(114,170,238,.07);
+      color-scheme:dark;
+    }
+  }
+  body { font-family:var(--font); background:var(--bg); color:var(--text-primary); font-size:14.5px; line-height:1.65; -webkit-font-smoothing:antialiased; }
+  .page { max-width:960px; margin:0 auto; padding:0 16px 4rem; }
+  strong, b { font-weight:600; }
+  .muted { color:var(--text-muted); }
+  .hero { margin:0 -16px 0; padding:2.2rem 16px 1.3rem; border-bottom:1px solid var(--border);
+          background-color:var(--bg);
+          background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+          background-size:22px 22px; }
+  .kicker { font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--accent-blue); margin-bottom:8px; }
+  .headline { font-family:var(--display); font-size:30px; font-weight:700; line-height:1.12; margin-bottom:10px; }
+  .lede { font-size:14.5px; color:var(--text-secondary); max-width:760px; margin-bottom:12px; }
+  .lede strong { color:var(--text-primary); }
+  .meta-row { display:flex; flex-wrap:wrap; gap:6px 8px; font-size:12px; }
+  .meta-chip { background:var(--surface); border:1px solid var(--border-strong); border-radius:99px; padding:2px 10px; color:var(--text-secondary); overflow-wrap:anywhere; }
+  .meta-chip strong { color:var(--text-primary); }
+  .bar { position:-webkit-sticky; position:-webkit-sticky;position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:1px solid var(--border-strong);
+         margin:0 -16px 1.2rem; padding:8px 16px; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+  .bar .lbl { font-family:var(--mono); font-size:10.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--text-muted); }
+  .bar .sp { flex:1 1 auto; }
+  .btn { font:600 12.5px var(--font); padding:6px 13px; border-radius:99px; border:1px solid var(--border-strong); background:var(--surface); color:var(--text-secondary); cursor:pointer; }
+  .btn:hover { border-color:var(--accent-blue); color:var(--accent-blue); }
+  .stage { display:flex; align-items:baseline; gap:10px; margin:2rem 0 .7rem; padding-bottom:6px; border-bottom:2px solid var(--border-strong); }
+  .stage-n { font-family:var(--mono); font-size:12px; font-weight:600; color:#FFFFFF; background:var(--accent-blue); border-radius:6px; padding:1px 7px; }
+  .stage-t { font-family:var(--display); font-size:20px; font-weight:700; line-height:1.2; }
+  .stage-w { margin-left:auto; font-size:11.5px; color:var(--text-muted); text-align:right; }
+  .card { background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; padding:14px 16px; margin-bottom:12px; }
+  .card h3 { font-size:13px; font-weight:600; letter-spacing:.02em; margin-bottom:8px; color:var(--text-secondary); }
+  .card h3 .sub { float:right; font-family:var(--mono); font-size:12px; color:var(--text-primary); }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-bottom:10px; }
+  .row:last-child { margin-bottom:0; }
+  .fl { font-size:12.5px; font-weight:600; color:var(--text-secondary); min-width:150px; }
+  .fl small { display:block; font-weight:400; color:var(--text-muted); font-size:11.5px; }
+  input[type=number] { font:500 15px var(--font); color:var(--text-primary); background:var(--surface); border:1px solid var(--border-strong); border-radius:8px; padding:6px 9px; width:92px; text-align:center; }
+  .seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--border-strong); border-radius:10px; overflow:hidden; }
+  .seg label { position:relative; cursor:pointer; }
+  .seg input { position:absolute; opacity:0; width:1px; height:1px; }
+  .seg span { display:block; padding:6px 12px; font-size:13.5px; font-weight:500; color:var(--text-secondary); border-right:1px solid var(--border); }
+  .seg label:last-child span { border-right:none; }
+  .seg input:checked + span { background:var(--text-primary); color:var(--bg); }
+  .seg input:focus-visible + span { outline:2px solid var(--accent-blue); outline-offset:-2px; }
+  .chk { display:flex; align-items:flex-start; gap:9px; padding:6px 0; font-size:14px; line-height:1.45; border-bottom:1px dashed var(--border); cursor:pointer; }
+  .chk:last-child { border-bottom:none; }
+  .chk input { margin-top:3px; width:17px; height:17px; flex:0 0 auto; accent-color:var(--accent-blue); }
+  .chk small { display:block; color:var(--text-muted); font-size:12px; }
+  .chk .tx { flex:1 1 auto; min-width:0; }
+  .pt { flex:0 0 auto; margin-left:auto; font-family:var(--mono); font-size:12.5px; font-weight:600; color:var(--text-secondary); white-space:nowrap; }
+  .pt.neg { color:var(--k0); }
+  .riga { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding:6px 0; border-bottom:1px dashed var(--border); }
+  .riga .fl { min-width:0; flex:1 1 180px; }
+  .hide { display:none !important; }
+  .esito { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-bottom:4px; }
+  .cat { display:inline-block; font-size:12.5px; font-weight:600; border-radius:99px; padding:2px 10px; border:1px solid; }
+  .k0 { color:var(--k0); background:var(--k0-bg); border-color:var(--k0-bd); }
+  .k1 { color:var(--k1); background:var(--k1-bg); border-color:var(--k1-bd); }
+  .k2 { color:var(--k2); background:var(--k2-bg); border-color:var(--k2-bd); }
+  .k3 { color:var(--k3); background:var(--k3-bg); border-color:var(--k3-bd); }
+  .k4 { color:var(--k4); background:var(--k4-bg); border-color:var(--k4-bd); }
+  .kx { color:var(--text-muted); background:var(--surface-alt); border-color:var(--border-strong); }
+  .big { font-family:var(--display); font-size:26px; font-weight:700; line-height:1.15; }
+  .cor { display:inline-block; font-family:var(--mono); font-size:11px; font-weight:600; color:#FFFFFF; border-radius:4px; padding:0 5px; margin:0 1px; white-space:nowrap; vertical-align:1px; }
+  .c1 { background:var(--cor-1); } .c2a { background:var(--cor-2a); color:#1D1602; } .c2b { background:var(--cor-2b); } .c3 { background:var(--cor-3); }
+  .pg { font-family:var(--mono); font-size:11px; color:var(--text-muted); }
+  .dv { font-family:var(--mono); font-size:10px; font-weight:600; letter-spacing:.03em; color:var(--accent-red); background:var(--accent-red-bg); border:1px solid var(--accent-red-border); border-radius:4px; padding:0 5px; white-space:nowrap; }
+  .nota { border-left:3px solid var(--accent-amber); background:var(--accent-amber-bg); border-radius:0 8px 8px 0; padding:7px 11px; margin-top:8px; font-size:13.5px; }
+  .nota.info { border-left-color:var(--accent-blue); background:var(--accent-blue-bg); }
+  .nota.stop { border-left-color:var(--accent-red); background:var(--accent-red-bg); }
+  .nota.ok { border-left-color:var(--accent-green); background:var(--accent-green-bg); }
+  .nota.spenta { border-left-color:var(--border-strong); background:var(--surface-alt); color:var(--text-secondary); }
+  .nota strong { color:var(--text-primary); }
+  .passo { display:flex; gap:10px; padding:8px 0; border-bottom:1px dashed var(--border); }
+  .passo:last-child { border-bottom:none; }
+  .passo .ico { flex:0 0 26px; font-weight:700; text-align:center; font-family:var(--mono); font-size:13px; padding-top:1px; }
+  .passo .tx { flex:1 1 auto; font-size:14px; min-width:0; overflow-wrap:anywhere; }
+  .passo.att { background:var(--accent-blue-bg); border-radius:8px; border-bottom-color:transparent; padding:8px 8px; margin:2px -8px; }
+  .passo.att .ico { color:var(--accent-blue); }
+  .passo.esc .ico { color:var(--text-muted); }
+  .passo.esc .tx { color:var(--text-muted); }
+  .lista li { margin:4px 0 4px 18px; font-size:13.5px; }
+  .tab { width:100%; border-collapse:collapse; font-size:13px; margin-top:4px; }
+  .tab th, .tab td { text-align:left; padding:5px 6px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .tab th { font-size:11.5px; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.04em; }
+  .tab td.n { font-family:var(--mono); white-space:nowrap; }
+  .ck { display:flex; gap:8px; font-size:13.5px; padding:3px 0; }
+  .ck .s { flex:0 0 18px; font-weight:700; text-align:center; }
+  .ck .s.si { color:var(--k4); } .ck .s.no { color:var(--k1); }
+  .foot { margin-top:2.4rem; padding-top:1rem; border-top:1px solid var(--border-strong); font-size:12px; color:var(--text-muted); line-height:1.7; }
+  .foot strong { color:var(--text-secondary); }
+  @media (max-width:640px) {
+    .headline { font-size:25px; }
+    .stage-w { display:none; }
+    .fl { min-width:0; width:100%; }
+    .big { font-size:22px; }
+    .tab { font-size:12px; }
+  }
+  @media print { .bar { position:static; } }
+</style>
+<style data-iphone="stile">
+/* L'avviso e' visibile per costruzione: lo nasconde solo la classe che la
+   sentinella mette quando JavaScript esiste, e lo rimostra quando il motore
+   muore. Nell'anteprima dell'iPhone nessuna delle due arriva. */
+#nomotore{background:#FCEBEB;border:1.5px solid #A32D2D;border-radius:10px;
+ padding:12px 15px;margin:0 0 1.1rem;font-size:13.5px;line-height:1.6;color:#0B0B0B;
+ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+#nomotore strong{display:block;color:#A32D2D;font-size:15px;margin-bottom:4px}
+#nomotore p{margin:6px 0 0}
+#nomotore a{color:#A32D2D}
+#nomotore .nmurl{font-family:'SFMono-Regular',Consolas,Menlo,monospace;font-size:.92em;word-break:break-all}
+#nomotore .nmerr{display:block;font-family:'SFMono-Regular',Consolas,Menlo,monospace;
+ font-size:11.5px;color:#A32D2D;margin-top:6px;word-break:break-word}
+#nomotore .nmerr:empty{display:none}
+html.js #nomotore{display:none}
+html.js.motore-ko #nomotore{display:block}
+
+#nmprivacy{background:#E2F4F5;border:1px solid #A7DBDE;border-radius:8px;padding:9px 13px;
+ margin:0 0 1rem;font-size:12.5px;line-height:1.55;color:#0B0B0B;
+ font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+@media print{#nmprivacy{display:none}}
+</style>
+</head>
+<body>
+<div class="nomotore" id="nomotore" role="alert">
+ <strong>Motore di calcolo non attivo</strong>
+ <p>I calcoli, i filtri e i comandi di questa pagina <b>non funzionano</b>: dove leggi «—» non c'è un
+ valore. Il testo resta leggibile, i numeri che dipendono dai tuoi dati no. Non usare questa pagina
+ per decidere una dose.</p>
+ <p>Su iPhone e iPad succede sempre con un file salvato sul telefono: si apre nell'<b>anteprima</b> —
+ dall'app File, da Mail, da WhatsApp —, che mostra la pagina ma non esegue il motore, e Apple non
+ permette di aprirlo in Safari. Sull'iPhone il tool funziona aperto da questo indirizzo, in Safari: <a class="nmurl" href="https://francescofugetto-ai.github.io/tool-tamponamento-web/">https://francescofugetto-ai.github.io/tool-tamponamento-web/</a> — poi Condividi, «Aggiungi alla schermata Home». Dopo la prima apertura funziona anche senza rete. Su computer e Android basta aprire il file.</p>
+ <span class="nmerr" id="nmerr"></span>
+</div>
+<div class="nmprivacy" id="nmprivacy">
+ <b>Quello che scrivi resta su questo dispositivo.</b> La pagina non invia niente in rete e non
+ salva niente: nessun dato esce da qui. Per la stessa ragione, <b>chiudendola il contenuto si
+ perde</b> — copia il referto dove ti serve prima di chiudere.
+</div>
+<div class="page">
+<header class="hero">
+  <div class="kicker">Strumento · Pericardite e miocardite · ESC 2025</div>
+  <h1 class="headline">Versamento pericardico — pungere adesso o rinviare</h1>
+  <p class="lede"><strong>Come si usa.</strong> Il passo 1 dice se il paziente è instabile: allora si drena senza indugio, e il punteggio non decide. Il passo 2 segna le voci del <strong>punteggio di triage della Fig. 12</strong> — eziologia, presentazione clinica, imaging, da −1 a 3 punti ciascuna: ne escono il totale, le categorie che contribuiscono e il ramo del percorso. Il passo 3 porta le <strong>indicazioni di classe</strong> della pericardiocentesi e del drenaggio chirurgico, il passo 4 la risposta dopo il drenaggio. Il punteggio è <strong>da consenso di esperti</strong>, non validato. <strong>Azzera</strong>, in alto, ricomincia.</p>
+  <div class="meta-row">
+    <span class="meta-chip"><strong>Fonte</strong> 2025 ESC Guidelines for the management of myocarditis and pericarditis</span>
+    <span class="meta-chip"><strong>Calcolo</strong> Fig. 12 p. 26 · Rec. Table 12 e § 6.3.2 p. 43 · Fig. 19 p. 61 · § 11.7–11.8 e Tab. 17 pp. 62–63</span>
+  </div>
+</header>
+
+<div class="bar" id="bar" aria-live="polite">
+  <span class="lbl">Punti</span> <span id="barPunti" class="cat kx">—</span>
+  <span class="lbl">Triage</span> <span id="barTriage" class="cat kx">—</span>
+  <span class="lbl">Fig. 12</span> <span id="barFig" class="cat kx">—</span>
+  <span class="lbl">Rec. 12</span> <span id="barRec" class="cat kx">—</span>
+  <span class="sp"></span>
+  <button class="btn" id="azzera" type="button">Azzera</button>
+</div>
+
+<div class="stage"><span class="stage-n">1</span><span class="stage-t">Il paziente</span><span class="stage-w">p. 63 · Fig. 12, p. 26</span></div>
+<div class="card">
+  <label class="chk"><input type="checkbox" id="instabile"><span class="tx"><b>Instabilità emodinamica</b><small>governa il passo: si drena senza indugio, qualunque sia il punteggio (p. 63)</small></span></label>
+  <div class="row" style="margin-top:8px">
+    <span class="fl">Tamponamento<small>diagnosi clinica con conferma eco (p. 62)</small></span>
+    <span class="seg">
+      <label><input type="radio" name="tamp" value="definita"><span>diagnosi definita</span></label>
+      <label><input type="radio" name="tamp" value="rischio"><span>non ancora: versamento a rischio</span></label>
+    </span>
+  </div>
+</div>
+
+<div class="stage"><span class="stage-n">2</span><span class="stage-t">Il punteggio di triage</span><span class="stage-w">Fig. 12, p. 26 — consenso di esperti</span></div>
+<div class="card">
+  <h3>Eziologia <span class="sub" id="subEz">—</span></h3>
+  <label class="chk"><input type="checkbox" id="ez_mal"><span class="tx">Neoplasia maligna</span><span class="pt">+2</span></label>
+  <label class="chk"><input type="checkbox" id="ez_tb"><span class="tx">Tubercolosi</span><span class="pt">+2</span></label>
+  <label class="chk"><input type="checkbox" id="ez_rt"><span class="tx">Radioterapia recente</span><span class="pt">+1</span></label>
+  <label class="chk"><input type="checkbox" id="ez_vir"><span class="tx">Infezione virale recente</span><span class="pt">+1</span></label>
+  <label class="chk"><input type="checkbox" id="ez_rec"><span class="tx">Versamento pericardico recidivante</span><span class="pt">+1</span></label>
+  <label class="chk"><input type="checkbox" id="ez_irc"><span class="tx">Insufficienza renale cronica terminale</span><span class="pt">+1</span></label>
+  <label class="chk"><input type="checkbox" id="ez_imm"><span class="tx">Immunosoppressione</span><span class="pt">+1</span></label>
+  <label class="chk"><input type="checkbox" id="ez_tir"><span class="tx">Distiroidismo</span><span class="pt neg">−1</span></label>
+  <label class="chk"><input type="checkbox" id="ez_ai"><span class="tx">Malattia autoimmune sistemica</span><span class="pt neg">−1</span></label>
+</div>
+<div class="card">
+  <h3>Presentazione clinica <span class="sub" id="subCl">—</span></h3>
+  <label class="chk"><input type="checkbox" id="cl_disp"><span class="tx">Dispnea o tachipnea</span><span class="pt">+1</span></label>
+  <label class="chk"><input type="checkbox" id="cl_orto"><span class="tx">Ortopnea</span><span class="pt">+3</span></label>
+  <label class="chk"><input type="checkbox" id="cl_ipo"><span class="tx">Ipotensione<small>pressione centrale &lt;95 mmHg, come la scrive la fonte</small></span><span class="pt">+0,5</span></label>
+  <label class="chk"><input type="checkbox" id="cl_tachi"><span class="tx">Tachicardia sinusale in aumento</span><span class="pt">+1</span></label>
+  <label class="chk"><input type="checkbox" id="cl_olig"><span class="tx">Oliguria</span><span class="pt">+1</span></label>
+  <div class="riga">
+    <span class="fl">Polso paradosso<small>calo inspiratorio della sistolica, mmHg: vale +2 se &gt;10</small></span>
+    <input type="number" id="pp" min="0" max="60" step="1" inputmode="decimal" placeholder="es. 12">
+  </div>
+  <label class="chk"><input type="checkbox" id="cl_dolore"><span class="tx">Dolore toracico di tipo pericardico</span><span class="pt">+0,5</span></label>
+  <label class="chk"><input type="checkbox" id="cl_sfreg"><span class="tx">Sfregamento pericardico</span><span class="pt">+0,5</span></label>
+  <div class="riga">
+    <span class="fl">Andamento<small>le due voci si escludono</small></span>
+    <span class="seg">
+      <label><input type="radio" name="evol" value="rapido"><span>sintomi in rapido peggioramento +2</span></label>
+      <label><input type="radio" name="evol" value="lento"><span>evoluzione lenta −1</span></label>
+      <label><input type="radio" name="evol" value="nessuno"><span>né l'una né l'altra</span></label>
+    </span>
+  </div>
+</div>
+<div class="card">
+  <h3>Imaging <span class="sub" id="subIm">—</span></h3>
+  <div class="riga">
+    <span class="fl">Dimensione del versamento<small>obbligatoria: senza, il totale non si calcola</small></span>
+    <span class="seg">
+      <label><input type="radio" name="vers" value="piccolo"><span>piccolo −1</span></label>
+      <label><input type="radio" name="vers" value="moderato"><span>moderato +1</span></label>
+      <label><input type="radio" name="vers" value="ampio"><span>ampio e circonferenziale +3</span></label>
+      <label><input type="radio" name="vers" value="assente"><span>assente</span></label>
+    </span>
+  </div>
+  <label class="chk"><input type="checkbox" id="im_rx"><span class="tx">Cardiomegalia alla radiografia del torace</span><span class="pt">+1</span></label>
+  <label class="chk"><input type="checkbox" id="im_alt"><span class="tx">Alternanza elettrica all'ECG</span><span class="pt">+0,5</span></label>
+  <label class="chk"><input type="checkbox" id="im_micro"><span class="tx">Bassi voltaggi all'ECG</span><span class="pt">+1</span></label>
+  <label class="chk"><input type="checkbox" id="im_cad"><span class="tx">Collasso dell'atrio destro</span><span class="pt">+1</span></label>
+  <label class="chk"><input type="checkbox" id="im_vci"><span class="tx">Vena cava inferiore dilatata, non collassabile</span><span class="pt">+1,5</span></label>
+  <label class="chk"><input type="checkbox" id="im_cvd"><span class="tx">Collasso del ventricolo destro</span><span class="pt">+1,5</span></label>
+  <label class="chk"><input type="checkbox" id="im_cas"><span class="tx">Collasso dell'atrio sinistro</span><span class="pt">+2</span></label>
+  <label class="chk"><input type="checkbox" id="im_flussi"><span class="tx">Variazioni respiratorie dei flussi mitralico e tricuspidale</span><span class="pt">+1</span></label>
+  <label class="chk"><input type="checkbox" id="im_swing"><span class="tx">Cuore oscillante nel versamento</span><span class="pt">+1</span></label>
+</div>
+<div class="card" id="outPunti"></div>
+<div class="card" id="outTriage"></div>
+<div class="card" id="outPercorso"></div>
+
+<div class="stage"><span class="stage-n">3</span><span class="stage-t">Indicazioni di classe al drenaggio</span><span class="stage-w">Rec. Table 12, p. 43</span></div>
+<div class="card">
+  <label class="chk"><input type="checkbox" id="r_batt"><span class="tx">Sospetta pericardite batterica</span></label>
+  <label class="chk"><input type="checkbox" id="r_neo"><span class="tx">Sospetta pericardite neoplastica</span></label>
+  <label class="chk"><input type="checkbox" id="r_sint"><span class="tx">Versamento sintomatico malgrado la terapia medica<small>la raccomandazione vale per il versamento moderato o abbondante</small></span></label>
+  <label class="chk"><input type="checkbox" id="r_pur"><span class="tx"><b>Versamento purulento</b><small>governa il passo: drenaggio chirurgico</small></span></label>
+  <label class="chk"><input type="checkbox" id="r_noperc"><span class="tx">Pericardiocentesi percutanea non fattibile</span></label>
+  <label class="chk"><input type="checkbox" id="r_recid"><span class="tx">Versamento recidivante malgrado la terapia medica</span></label>
+</div>
+<div class="card" id="outRec"></div>
+
+<div class="stage"><span class="stage-n">4</span><span class="stage-t">Dopo il drenaggio</span><span class="stage-w">Fig. 12, p. 26 · Fig. 19, p. 61</span></div>
+<div class="card">
+  <div class="row">
+    <span class="fl">Miglioramento<small>clinico ed ecocardiografico</small></span>
+    <span class="seg">
+      <label><input type="radio" name="migl" value="si"><span>sì</span></label>
+      <label><input type="radio" name="migl" value="no"><span>no</span></label>
+    </span>
+  </div>
+</div>
+<div class="card" id="outDopo"></div>
+
+<div class="card">
+  <h3>Promemoria — segni eco di tamponamento · Tab. 17, p. 62</h3>
+  <p class="muted" style="font-size:12.5px">Servono alla diagnosi, che è clinica con conferma eco (p. 62). <b>Non entrano nel punteggio</b> come tali: alcuni ci sono anche come voci di imaging, con i loro punti.</p>
+  <table class="tab">
+    <tr><th>Segno</th><th>Sensibilità</th><th>Specificità</th></tr>
+    <tr><td>Versamento abbondante con cuore oscillante</td><td class="n">n.d.</td><td class="n">n.d.</td></tr>
+    <tr><td>Collasso diastolico dell'atrio destro</td><td class="n">50–100%</td><td class="n">33–100%</td></tr>
+    <tr><td>Collasso diastolico dell'atrio destro che dura &gt;0,34 del ciclo</td><td class="n">&gt;90%</td><td class="n">100%</td></tr>
+    <tr><td>Collasso diastolico del ventricolo destro</td><td class="n">48–100%</td><td class="n">72–100%</td></tr>
+    <tr><td>Variazione respiratoria della E mitralica &gt;25–30%, della E tricuspidale &gt;40–60%</td><td class="n">n.d.</td><td class="n">n.d.</td></tr>
+    <tr><td>Vena cava inferiore pletorica (&gt;20 mm, riduzione respiratoria &lt;50%), vene sovraepatiche dilatate</td><td class="n">97%</td><td class="n">40%</td></tr>
+  </table>
+</div>
+
+<div class="card"><h3>Incoerenze della fonte</h3><div id="outInc"></div></div>
+<div class="card"><h3>Limiti per questo paziente</h3><ul class="lista" id="limiti"></ul></div>
+
+<div class="foot">
+  <strong>Fonte.</strong> Schulz-Menger J, Collini V, Gröschel J, et al. 2025 ESC Guidelines for the management of myocarditis and pericarditis. <em>Eur Heart J</em> 2025, doi:10.1093/eurheartj/ehaf192 — percorso e criteri di triage del tamponamento (Fig. 12, p. 26), tecniche interventistiche e loro raccomandazioni (§ 6.3.2 e Rec. Table 12, p. 43), triage del versamento (Fig. 19, p. 61), versamento e tamponamento (§ 11.7–11.8, pp. 62–63; Tab. 17, p. 62). Ogni numero mostrato porta la pagina.<br><br>
+  Strumento personale di studio e consultazione: <strong>non sostituisce il giudizio clinico</strong>. Il punteggio viene da un consenso di esperti e non da una validazione; nel paziente instabile non decide. Non calcola dosi. Non salva i dati e non li invia in rete.
+</div>
+
+</div>
+<script>
+(function () {
+  "use strict";
+
+  /* ═══ DATI ═══════════════════════════════════════════════════════════════
+     2025 ESC Guidelines for the management of myocarditis and pericarditis.
+     Fig. 12, p. 26 — percorso: tamponamento definito -> caratteristiche di
+       alto rischio (riquadro: punteggio cumulativo >=6)? Si' -> pericardio-
+       centesi con drenaggio -> miglioramento? Si' -> follow-up ambulatoriale,
+       No -> finestra pericardica. No -> rinviare la pericardiocentesi e
+       terapia antinfiammatoria empirica. Tabella «criteri di triage nel
+       versamento a rischio di progressione verso il tamponamento», tre
+       categorie, 31 voci. Didascalia: criteri da consenso di esperti per
+       pericardiocentesi immediata o differita; immediata da considerare con
+       >6 punti da almeno due categorie.
+     § 6.3.2, p. 43 — punteggio complessivo >6: pericardiocentesi urgente;
+       piu' basso: rinviare l'intervento. Non drenare troppo in una volta
+       (di solito <500 mL); il drenaggio si toglie sotto 30 mL/die; drenaggio
+       chirurgico se la via percutanea non e' fattibile o il versamento e'
+       purulento.
+     Rec. Table 12, p. 43 — I C pericardiocentesi (guida eco, TC o fluoro-
+       scopia) per tamponamento, sospetta pericardite batterica o neoplastica,
+       versamento sintomatico moderato-abbondante malgrado la terapia; I C
+       drenaggio chirurgico se la percutanea non e' fattibile o se purulento;
+       I C finestra pleuro-pericardica nel versamento recidivante malgrado la
+       terapia.
+     p. 62 — polso paradosso: calo inspiratorio della sistolica di almeno
+       10 mmHg; diagnosi di tamponamento clinica con conferma eco (Tab. 17);
+       PCR prima della pericardiocentesi; senza infiammazione pericardica gli
+       antinfiammatori non sono raccomandati; drenaggio se il versamento
+       diventa sintomatico con compromissione emodinamica all'eco.
+     p. 63 — pericardiocentesi urgente secondo la presentazione clinica;
+       senza indugio nell'instabile; chirurgica nel purulento o col
+       sanguinamento urgente; complicanze 4-10%; evitare la ventilazione a
+       pressione positiva e i diuretici; liquidi temporanei possono aiutare. */
+  var VOCI = [
+    // [id, categoria, etichetta, punti] — Fig. 12, p. 26, cella per cella
+    ["ez_mal",  "ez", "neoplasia maligna", 2],
+    ["ez_tb",   "ez", "tubercolosi", 2],
+    ["ez_rt",   "ez", "radioterapia recente", 1],
+    ["ez_vir",  "ez", "infezione virale recente", 1],
+    ["ez_rec",  "ez", "versamento recidivante", 1],
+    ["ez_irc",  "ez", "insufficienza renale cronica terminale", 1],
+    ["ez_imm",  "ez", "immunosoppressione", 1],
+    ["ez_tir",  "ez", "distiroidismo", -1],
+    ["ez_ai",   "ez", "malattia autoimmune sistemica", -1],
+    ["cl_disp", "cl", "dispnea o tachipnea", 1],
+    ["cl_orto", "cl", "ortopnea", 3],
+    ["cl_ipo",  "cl", "ipotensione (pressione centrale <95 mmHg)", 0.5],
+    ["cl_tachi","cl", "tachicardia sinusale in aumento", 1],
+    ["cl_olig", "cl", "oliguria", 1],
+    // polso paradosso (>10 mmHg) 2: campo numerico, vedi PP
+    ["cl_dolore","cl","dolore toracico pericardico", 0.5],
+    ["cl_sfreg","cl", "sfregamento pericardico", 0.5],
+    // peggioramento rapido 2 / evoluzione lenta -1: vedi RADIO
+    ["im_rx",   "im", "cardiomegalia alla radiografia", 1],
+    ["im_alt",  "im", "alternanza elettrica", 0.5],
+    ["im_micro","im", "bassi voltaggi all'ECG", 1],
+    // versamento ampio circonferenziale 3 / moderato 1 / piccolo -1: vedi RADIO
+    ["im_cad",  "im", "collasso dell'atrio destro", 1],
+    ["im_vci",  "im", "vena cava inferiore dilatata non collassabile", 1.5],
+    ["im_cvd",  "im", "collasso del ventricolo destro", 1.5],
+    ["im_cas",  "im", "collasso dell'atrio sinistro", 2],
+    ["im_flussi","im","variazioni respiratorie dei flussi mitralico e tricuspidale", 1],
+    ["im_swing","im", "cuore oscillante", 1]
+  ];
+  var RADIO = {                                              // Fig. 12, p. 26
+    evol: { cat:"cl", opz:{ rapido:["sintomi in rapido peggioramento", 2], lento:["evoluzione lenta", -1] } },
+    vers: { cat:"im", opz:{ ampio:["versamento ampio e circonferenziale", 3], moderato:["versamento moderato", 1], piccolo:["versamento piccolo", -1] } }
+  };
+  var PP = { soglia:10, punti:2 };  // Fig. 12, p. 26: «>10 mmHg» = 2 punti; p. 62: definizione «almeno 10 mmHg»
+  var SOGLIA = 6;                   // riquadro Fig. 12 «>=6»; didascalia p. 26 «>6» da >=2 categorie; p. 43 «>6»
+  var MIN_CAT = 2;                  // didascalia Fig. 12, p. 26
+  var DOM = { pp:[0, 60] };         // limite di plausibilita' dello strumento, non della fonte
+  var CATN = { ez:"eziologia", cl:"presentazione clinica", im:"imaging" };
+
+  /* ═══ FUNZIONI PURE ═══════════════════════════════════════════════════ */
+  function variante(b) {
+    var n = (b.ez > 0 ? 1 : 0) + (b.cl > 0 ? 1 : 0) + (b.im > 0 ? 1 : 0);
+    return { T: b.ez + b.cl + b.im, sub: { ez:b.ez, cl:b.cl, im:b.im }, ncat: n };
+  }
+  function punteggio(s) {
+    if (s.vers === "") return { ok:false, perche:"manca la dimensione del versamento (passo 2, imaging): pesa da −1 a +3 punti" };
+    if (s.vers === "assente") return { ok:false, fuori:true, perche:"senza versamento il punteggio è fuori dominio: la Fig. 12 valuta il versamento a rischio di tamponamento" };
+    var b = { ez:0, cl:0, im:0 }, voci = [], i, v, k;
+    for (i = 0; i < VOCI.length; i++) {
+      v = VOCI[i];
+      if (s.ck[v[0]]) { b[v[1]] += v[3]; voci.push({ t:v[2], p:v[3], cat:v[1] }); }
+    }
+    for (k in RADIO) if (RADIO.hasOwnProperty(k)) {
+      var o = RADIO[k].opz[s[k]];
+      if (o) { b[RADIO[k].cat] += o[1]; voci.push({ t:o[0], p:o[1], cat:RADIO[k].cat }); }
+    }
+    var pps = s.pp === null ? "nd" : (s.pp > PP.soglia ? "si" : (s.pp === PP.soglia ? "amb" : "no"));
+    var bpp = { ez:b.ez, cl:b.cl + PP.punti, im:b.im };
+    if (pps === "si") { b = bpp; voci.push({ t:"polso paradosso " + nf(s.pp) + " mmHg", p:PP.punti, cat:"cl" }); }
+    var varianti = [variante(b)];
+    if (pps === "amb") varianti.push(variante(bpp));
+    return { ok:true, varianti:varianti, voci:voci, pps:pps, ipot: pps === "nd" ? variante(bpp) : null };
+  }
+  function letture(v) {
+    return { riq: v.T >= SOGLIA, did: v.T > SOGLIA && v.ncat >= MIN_CAT, txt: v.T > SOGLIA };
+  }
+  function esitoDi(vs) {
+    var si = 0, tot = 0;
+    for (var i = 0; i < vs.length; i++) {
+      var L = letture(vs[i]);
+      tot += 3; si += (L.riq ? 1 : 0) + (L.did ? 1 : 0) + (L.txt ? 1 : 0);
+    }
+    return si === tot ? "alto" : (si === 0 ? "basso" : "discorde");
+  }
+  function triage(p) {
+    if (!p.ok) return { esito:null };
+    var r = { esito: esitoDi(p.varianti) };
+    if (p.ipot) { var e2 = esitoDi([p.ipot]); if (e2 !== r.esito) r.cambiaConPP = e2; }
+    return r;
+  }
+  // il ramo della Fig. 12, governato da instabilita' (p. 63) e versamento purulento (Rec. Table 12, p. 43)
+  function percorso(s, p, tr) {
+    if (s.instabile) return { via:"subito", chir: s.r_pur || s.r_noperc };
+    if (s.r_pur) return { via:"chir", motivo:"purulento" };
+    if (tr.esito === null) return { via:null, perche: p.fuori ? p.perche : "prima il punteggio: " + p.perche };
+    if (tr.esito === "alto") return s.r_noperc ? { via:"chir", motivo:"nonfatt" } : { via:"pcc" };
+    if (tr.esito === "basso") return { via:"rinvio" };
+    return { via:"decidere" };
+  }
+  function rec12(s) {
+    var ind = [], nonvale = [];
+    if (s.tamp === "definita") ind.push("tamponamento");
+    if (s.r_batt) ind.push("sospetta pericardite batterica");
+    if (s.r_neo) ind.push("sospetta pericardite neoplastica");
+    if (s.r_sint) {
+      if (s.vers === "moderato" || s.vers === "ampio") ind.push("versamento sintomatico " + (s.vers === "ampio" ? "abbondante" : "moderato") + " malgrado la terapia");
+      else if (s.vers === "piccolo") nonvale.push("il versamento sintomatico malgrado la terapia vale se moderato o abbondante: qui è <b>piccolo</b>");
+      else nonvale.push("il versamento sintomatico malgrado la terapia vale se moderato o abbondante: la dimensione non è indicata");
+    }
+    var chir = s.r_pur ? "purulento" : (s.r_noperc ? "nonfatt" : null);
+    return { pcc: ind, nonvale: nonvale, chir: chir, finestra: s.r_recid };
+  }
+  function dopo(s, pc) {
+    if (pc.via === "pcc" || pc.via === "chir" || pc.via === "subito") {
+      if (s.migl === "si") return { esito:"fu" };
+      if (s.migl === "no") return { esito:"finestra" };
+      return { esito:null, perche:"dopo il drenaggio: indicare se il paziente migliora" };
+    }
+    if (pc.via === "rinvio") return { esito:"rinvio" };
+    if (pc.via === "decidere") return { esito:null, perche:"prima va scelto il ramo del passo 2" };
+    return { esito:null, perche:"prima il ramo del percorso (passo 2)" };
+  }
+
+  /* ═══ STATO E DISEGNO ═════════════════════════════════════════════════ */
+  function el(id) { return document.getElementById(id); }
+  function ckv(id) { var e = el(id); return !!(e && e.checked); }
+  function num(id) {
+    var e = el(id); if (!e) return null;
+    var v = e.value.replace(",", ".").trim();
+    if (v === "") return null;
+    var n = parseFloat(v);
+    return isFinite(n) ? n : null;
+  }
+  function radio(n) { var e = document.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ""; }
+  function nf(v) { var r = Math.round(v * 100) / 100; return (r < 0 ? "−" : "") + String(Math.abs(r)).replace(".", ","); }
+  function pf(v) { return (v > 0 ? "+" : "") + nf(v); }
+  function pgs(p) { return ' <span class="pg">' + p + "</span>"; }
+  function corPill(c, l) { var k = { "I":"c1", "IIa":"c2a", "IIb":"c2b", "III":"c3" }[c]; return '<span class="cor ' + k + '">' + c + "</span>" + (l ? ' <span class="cor ' + k + '" style="opacity:.85">' + l + "</span>" : ""); }
+  function nota(g, t) { return '<div class="nota ' + (g || "") + '">' + t + "</div>"; }
+  function chip(k, t) { return '<span class="cat ' + k + '">' + t + "</span>"; }
+  var DV = '<span class="dv">DA VERIFICARE</span>';
+  var ESC = "ESC 2025, ";
+
+  function S() {
+    var c = {};
+    for (var i = 0; i < VOCI.length; i++) c[VOCI[i][0]] = ckv(VOCI[i][0]);
+    var pp = num("pp"), fuori = [];
+    if (pp !== null && (pp < DOM.pp[0] || pp > DOM.pp[1])) { fuori.push("pp"); pp = null; }
+    return {
+      instabile:ckv("instabile"), tamp:radio("tamp"),
+      ck:c, evol:radio("evol"), vers:radio("vers"), pp:pp, ppGrezzo:num("pp"), fuoriDom:fuori,
+      r_batt:ckv("r_batt"), r_neo:ckv("r_neo"), r_sint:ckv("r_sint"), r_pur:ckv("r_pur"), r_noperc:ckv("r_noperc"), r_recid:ckv("r_recid"),
+      migl:radio("migl")
+    };
+  }
+
+  var P26 = ESC + "Fig. 12, p. 26", P43 = ESC + "Rec. Table 12, p. 43";
+  function totTxt(p) { return p.varianti.length > 1 ? nf(p.varianti[0].T) + " o " + nf(p.varianti[1].T) : nf(p.varianti[0].T); }
+
+  function disegna() {
+    var s = S(), p = punteggio(s), tr = triage(p), pc = percorso(s, p, tr), rc = rec12(s), dp = dopo(s, pc);
+    var i;
+
+    /* subtotali accanto alle categorie */
+    var v0 = p.ok ? p.varianti[0] : null;
+    el("subEz").innerHTML = v0 ? nf(v0.sub.ez) : "—";
+    el("subCl").innerHTML = v0 ? (p.varianti.length > 1 ? nf(v0.sub.cl) + " o " + nf(p.varianti[1].sub.cl) : nf(v0.sub.cl)) : "—";
+    el("subIm").innerHTML = v0 ? nf(v0.sub.im) : "—";
+
+    /* (a) · punteggio */
+    var h = "<h3>Punteggio — Fig. 12, p. 26</h3>";
+    if (s.fuoriDom.length) h += nota("stop", "<b>Polso paradosso " + nf(s.ppGrezzo) + " mmHg fuori dominio, ignorato</b> (atteso 0–60 mmHg): lo strumento lo tratta come non misurato.");
+    if (!p.ok) {
+      h += '<div class="esito">' + chip(p.fuori ? "k2" : "kx", p.fuori ? "fuori dominio" : "—") + '<span class="muted">' + p.perche + "</span></div>";
+    } else {
+      h += '<div class="esito"><span class="big">' + totTxt(p) + " punti</span>" + chip("kx", p.varianti[0].ncat + (p.varianti[0].ncat === 1 ? " categoria" : " categorie") + " con punti") + "</div>";
+      var sub = p.varianti[0].sub, cats = [];
+      for (var c in CATN) if (CATN.hasOwnProperty(c)) cats.push(CATN[c] + " <b>" + nf(sub[c]) + "</b>" + (sub[c] > 0 ? "" : " (non contribuisce)"));
+      h += '<div class="muted" style="font-size:13px">' + cats.join(" · ") + pgs(P26) + "</div>";
+      if (p.pps === "amb") h += nota("", "<b>Polso paradosso di 10 mmHg esatti:</b> la voce della Fig. 12 chiede <b>&gt;10</b> mmHg" + pgs(P26) + ", la definizione del testo <b>almeno 10</b>" + pgs(ESC + "p. 62") + ". Il totale è " + nf(p.varianti[0].T) + " senza la voce, " + nf(p.varianti[1].T) + " con la voce (+2): lo strumento tiene le due letture.");
+      if (p.pps === "nd") h += nota("info", "Polso paradosso <b>non misurato</b>: contato come assente. Se fosse &gt;10 mmHg varrebbe +2" + pgs(P26) + (tr.cambiaConPP ? " — <b>e il triage cambierebbe</b>: conviene misurarlo." : "; il triage non cambierebbe."));
+      var ord = p.voci.slice().sort(function (a, b) { return b.p - a.p; });
+      if (ord.length) {
+        h += '<table class="tab"><tr><th>Voce segnata</th><th>Categoria</th><th>Punti</th></tr>';
+        for (i = 0; i < ord.length; i++) h += "<tr><td>" + ord[i].t + "</td><td>" + CATN[ord[i].cat] + '</td><td class="n">' + pf(ord[i].p) + "</td></tr>";
+        h += "</table>";
+      }
+    }
+    el("outPunti").innerHTML = h;
+
+    /* (b) · triage: le tre letture della soglia */
+    var ht = "<h3>Alto rischio? — le tre letture della soglia</h3>";
+    if (tr.esito === null) {
+      ht += '<div class="esito">' + chip("kx", "—") + '<span class="muted">' + (p.fuori ? "fuori dominio" : "serve il punteggio") + "</span></div>";
+    } else {
+      var lab = { alto:["k4", "alto rischio in tutte le letture"], basso:["k1", "non alto rischio in nessuna lettura"], discorde:["k2", "le letture della fonte non concordano"] }[tr.esito];
+      ht += '<div class="esito">' + chip(lab[0], lab[1]) + "</div>";
+      for (var j = 0; j < p.varianti.length; j++) {
+        var vv = p.varianti[j], L = letture(vv);
+        if (p.varianti.length > 1) ht += '<div style="font-size:12.5px;font-weight:600;margin-top:6px">' + (j === 0 ? "Senza" : "Con") + " il polso paradosso di 10 mmHg — " + nf(vv.T) + " punti, " + vv.ncat + (vv.ncat === 1 ? " categoria" : " categorie") + "</div>";
+        ht += '<div class="ck"><span class="s ' + (L.riq ? "si" : "no") + '">' + (L.riq ? "✓" : "✗") + "</span><span>Riquadro della Fig. 12, punteggio <b>≥6</b>: " + (L.riq ? "<b>alto rischio</b>" : "no") + pgs(P26) + "</span></div>";
+        ht += '<div class="ck"><span class="s ' + (L.did ? "si" : "no") + '">' + (L.did ? "✓" : "✗") + "</span><span>Didascalia, <b>&gt;6 da almeno due categorie</b>: " + (L.did ? "<b>pericardiocentesi immediata da considerare</b>" : "no" + (vv.T > SOGLIA && vv.ncat < MIN_CAT ? " (i punti vengono da una sola categoria)" : "")) + pgs(ESC + "didascalia Fig. 12, p. 26") + "</span></div>";
+        ht += '<div class="ck"><span class="s ' + (L.txt ? "si" : "no") + '">' + (L.txt ? "✓" : "✗") + "</span><span>Testo, punteggio complessivo <b>&gt;6</b>: " + (L.txt ? "<b>pericardiocentesi urgente</b>" : "rinviare") + pgs(ESC + "§ 6.3.2, p. 43") + "</span></div>";
+      }
+      if (tr.esito === "discorde") ht += nota("", "<b>Le letture non concordano, e lo strumento non sceglie.</b> Il caso cade nello spazio fra le formulazioni della fonte" + (p.pps === "amb" ? " (e il polso paradosso di 10 mmHg sta fra la voce e la definizione)" : "") + ": la decisione torna al giudizio clinico, con i due rami qui sotto.");
+    }
+    el("outTriage").innerHTML = ht;
+
+    /* (c) · percorso della Fig. 12 */
+    var hp = "<h3>Percorso — Fig. 12, p. 26</h3>";
+    var DREN = "Pericardiocentesi con guida ecocardiografica, TC o fluoroscopica" + pgs(P43) + "; complicanze 4–10% secondo contesto e operatore, da operatori esperti" + pgs(ESC + "p. 63") + ". Dosare la <b>PCR prima</b>: dopo la procedura può salire" + pgs(ESC + "p. 62") + ". Non drenare troppo in una volta (di solito <b>&lt;500 mL</b>) per evitare la sindrome da decompressione; il drenaggio si toglie quando dà <b>&lt;30 mL/die</b>" + pgs(ESC + "p. 43") + ".";
+    if (pc.via === "subito") {
+      hp += '<div class="esito"><span class="big">Drenare senza indugio</span>' + chip("k4", "instabile") + "</div>";
+      hp += nota("stop", "<b>Paziente instabile:</b> il drenaggio del liquido si fa senza indugio, preferibilmente con ago sotto guida eco o fluoroscopica" + pgs(ESC + "p. 63") + "; " + (pc.chir ? "<b>qui per via chirurgica</b> (" + (s.r_pur ? "versamento purulento" : "via percutanea non fattibile") + ")" + corPill("I", "C") + pgs(P43) : "per via chirurgica nel purulento o nel sanguinamento urgente nel pericardio" + pgs(ESC + "p. 63")) + ". Il punteggio non governa questo passo." + (p.ok ? " Resta sopra, come informazione." : ""));
+      hp += nota("", "In attesa: <b>evitare la ventilazione a pressione positiva e i diuretici</b>; liquidi temporanei possono stabilizzare" + pgs(ESC + "p. 63") + " — volume e tipo non riportati dalla fonte, " + DV + ".");
+      hp += nota("info", DREN);
+    } else if (pc.via === "chir") {
+      hp += '<div class="esito"><span class="big">Drenaggio chirurgico</span>' + corPill("I", "C") + "</div>";
+      if (pc.motivo === "purulento") hp += nota("stop", "<b>Versamento purulento:</b> drenaggio chirurgico, per svuotarlo del tutto e prevenire l'organizzazione e la costrizione" + pgs(P43 + "; p. 63") + ". Governa il passo" + (tr.esito === "basso" || tr.esito === "discorde" ? ": il punteggio da solo avrebbe portato " + (tr.esito === "basso" ? "al rinvio" : "a letture discordi") + ", che qui non valgono" : "") + ".");
+      else hp += nota("info", "Alto rischio con la via percutanea <b>non fattibile</b>: drenaggio chirurgico" + pgs(P43) + ". Poi il passo 4.");
+    } else if (pc.via === "pcc") {
+      hp += '<div class="esito"><span class="big">Pericardiocentesi con drenaggio</span>' + chip("k4", "alto rischio") + "</div>";
+      hp += nota("info", "Con il punteggio sopra soglia in tutte le letture, il ramo «sì» della Fig. 12: pericardiocentesi con drenaggio" + pgs(P26) + ", urgente" + pgs(ESC + "p. 43") + ". Poi il passo 4.");
+      hp += nota("info", DREN);
+    } else if (pc.via === "rinvio") {
+      hp += '<div class="esito"><span class="big">Rinviare la pericardiocentesi</span>' + chip("k1", "terapia antinfiammatoria empirica") + "</div>";
+      hp += nota("info", "Ramo «no» della Fig. 12: la pericardiocentesi si rinvia e si avvia una terapia antinfiammatoria empirica" + pgs(P26) + ". La didascalia presenta i criteri come scelta fra pericardiocentesi <b>immediata o differita</b>" + pgs(ESC + "didascalia Fig. 12, p. 26") + ".");
+      hp += nota("", "<b>Antinfiammatori solo se c'è infiammazione:</b> senza PCR elevata e senza segni di infiammazione pericardica all'imaging non sono raccomandati" + pgs(ESC + "p. 62") + "; nel versamento cronico senza eziologia né marcatori infiammatori sono inutili" + pgs(ESC + "p. 62") + ". Schemi e dosi: tool dello schema antinfiammatorio o prontuario, non qui.");
+    } else if (pc.via === "decidere") {
+      hp += '<div class="esito"><span class="big">Da decidere</span>' + chip("k2", "letture discordi") + "</div>";
+      hp += '<div class="passo"><span class="ico">·</span><span class="tx"><b>Se si segue una lettura che dà alto rischio</b> (le ✓ qui sopra): pericardiocentesi con drenaggio' + pgs(P26) + "</span></div>";
+      hp += '<div class="passo"><span class="ico">·</span><span class="tx"><b>Se non si legge alto rischio</b>: rinviare la pericardiocentesi, terapia antinfiammatoria empirica se c\'è infiammazione' + pgs(P26 + "; p. 62") + "</span></div>";
+    } else {
+      hp += '<div class="esito">' + chip("kx", "—") + '<span class="muted">' + pc.perche + "</span></div>";
+    }
+    if (s.tamp === "definita" && (pc.via === "rinvio" || pc.via === "decidere")) {
+      hp += nota("", "<b>Tamponamento definito:</b> la Rec. Table 12 raccomanda la pericardiocentesi nel tamponamento " + corPill("I", "C") + pgs(P43) + ", e il testo la vuole urgente secondo la presentazione clinica" + pgs(ESC + "p. 63") + ". La Fig. 12, che parte proprio dal tamponamento definito, col punteggio basso la rinvia: vedi le incoerenze.");
+    }
+    el("outPercorso").innerHTML = hp;
+
+    /* (d) · indicazioni di classe */
+    var hr = "<h3>Indicazioni di classe — Rec. Table 12, p. 43</h3>", nInd = 0;
+    if (rc.chir === "purulento") { nInd++; hr += '<div class="passo att"><span class="ico">→</span><span class="tx"><b>Drenaggio chirurgico</b> ' + corPill("I", "C") + " — versamento purulento: drenaggio completo e prevenzione della costrizione" + pgs(P43) + "</span></div>"; }
+    if (rc.pcc.length) {
+      nInd++;
+      var viaChir = rc.chir !== null;
+      hr += '<div class="passo ' + (viaChir ? "esc" : "att") + '"><span class="ico">' + (viaChir ? "·" : "→") + '</span><span class="tx"><b>Pericardiocentesi</b> ' + corPill("I", "C") + " — " + rc.pcc.join("; ") + pgs(P43) + (viaChir ? ". <b>Qui per via chirurgica</b>: " + (rc.chir === "purulento" ? "versamento purulento" : "via percutanea non fattibile") : "") + "</span></div>";
+    }
+    if (rc.chir === "nonfatt" && !rc.pcc.length) hr += nota("info", "Via percutanea non fattibile: se si drena, drenaggio chirurgico " + corPill("I", "C") + pgs(P43) + ".");
+    if (rc.chir === "nonfatt" && rc.pcc.length) { hr += '<div class="passo att"><span class="ico">→</span><span class="tx"><b>Drenaggio chirurgico</b> ' + corPill("I", "C") + " — la via percutanea non è fattibile" + pgs(P43) + "</span></div>"; }
+    if (rc.finestra) { nInd++; hr += '<div class="passo att"><span class="ico">→</span><span class="tx"><b>Finestra pleuro-pericardica chirurgica</b> ' + corPill("I", "C") + " — versamento recidivante malgrado la terapia" + pgs(P43) + "</span></div>"; }
+    for (i = 0; i < rc.nonvale.length; i++) hr += nota("", "Non si applica: " + rc.nonvale[i] + pgs(P43) + ".");
+    if (!nInd) hr += '<div class="esito">' + chip("kx", "—") + '<span class="muted">nessuna indicazione della Rec. Table 12 segnata</span></div>';
+    if (rc.pcc.length && pc.via === "rinvio") hr += nota("", "<b>Il punteggio dice rinvio, la raccomandazione dice pericardiocentesi</b> (" + rc.pcc.join("; ") + "). Le due non si escludono se il punteggio decide i <b>tempi</b> — immediata o differita, come dice la didascalia" + pgs(ESC + "p. 26") + " — ma la fonte non lo scrive in modo esplicito: lo strumento le mostra entrambe.");
+    if (rc.pcc.length && !rc.chir) hr += nota("info", "La pericardiocentesi serve anche alla diagnosi: esame del liquido e, se serve, biopsia pericardica" + pgs(ESC + "§ 6.3.2, p. 43") + ".");
+    el("outRec").innerHTML = hr;
+
+    /* (e) · dopo il drenaggio */
+    var hd = "<h3>Dopo il drenaggio — Fig. 12, p. 26</h3>";
+    if (dp.esito === "fu") {
+      hd += '<div class="esito"><span class="big">Follow-up ambulatoriale</span>' + chip("k0", "migliorato") + "</div>";
+      hd += nota("info", "Ramo «sì» della Fig. 12" + pgs(P26) + "; la Fig. 19 aggiunge la terapia secondo l'eziologia specifica" + pgs(ESC + "Fig. 19, p. 61") + ". Il controllo si basa su sintomi, eco mirata e PCR" + pgs(ESC + "p. 62") + ".");
+    } else if (dp.esito === "finestra") {
+      hd += '<div class="esito"><span class="big">Finestra pericardica</span>' + chip("k3", "non migliorato") + "</div>";
+      hd += nota("info", "Ramo «no» della Fig. 12" + pgs(P26) + ". La finestra pleuro-pericardica chirurgica è raccomandata nel versamento recidivante malgrado la terapia " + corPill("I", "C") + pgs(P43) + "; si crea con una piccola toracotomia o per via endoscopica" + pgs(ESC + "§ 6.4.2.2, p. 43") + ".");
+    } else if (dp.esito === "rinvio") {
+      hd += '<div class="esito">' + chip("kx", "—") + '<span class="muted">nel ramo del rinvio la Fig. 12 non prosegue</span></div>';
+      hd += nota("info", "La Fig. 12 non dice come si segue il ramo del rinvio. Il testo: se nel follow-up il versamento diventa sintomatico e l'eco mostra compromissione emodinamica, <b>il drenaggio è indicato</b>" + pgs(ESC + "p. 62") + ". La domanda del miglioramento vale dopo il drenaggio.");
+    } else {
+      hd += '<div class="esito">' + chip("kx", "—") + '<span class="muted">' + dp.perche + "</span></div>";
+    }
+    el("outDopo").innerHTML = hd;
+
+    /* incoerenze: tutte elencate, marcate quando toccano questo caso */
+    function inc(tocca, t) { return nota(tocca ? "" : "spenta", (tocca ? "<b>Tocca questo caso.</b> " : "") + t); }
+    var toccaSoglia = p.ok && tr.esito === "discorde";
+    var toccaPP = p.ok && p.pps === "amb";
+    var toccaIngresso = s.tamp === "definita" && (pc.via === "rinvio" || pc.via === "decidere");
+    el("outInc").innerHTML =
+      inc(toccaSoglia, "<b>La soglia.</b> Il riquadro della Fig. 12 chiede un punteggio cumulativo <b>≥6</b>; la didascalia <b>&gt;6 punti da almeno due categorie</b>" + pgs(P26) + "; il testo <b>&gt;6</b>, senza la regola delle categorie" + pgs(ESC + "p. 43") + ". Con 6 punti esatti, o con i punti da una sola categoria, lo strumento mostra le letture e non sceglie.") +
+      inc(toccaPP, "<b>Il polso paradosso.</b> Voce del punteggio: <b>&gt;10 mmHg</b>" + pgs(P26) + "; definizione del testo: calo di <b>almeno 10 mmHg</b>" + pgs(ESC + "p. 62") + ". A 10 mmHg esatti lo strumento calcola il totale con e senza la voce.") +
+      inc(toccaIngresso, "<b>A chi si applica.</b> Il percorso della Fig. 12 parte dal paziente con tamponamento <b>definito</b>, ma la tabella è intitolata al versamento <b>a rischio di progredire</b> verso il tamponamento" + pgs(P26) + "; e nel tamponamento la Rec. Table 12 raccomanda la pericardiocentesi " + corPill("I", "C") + pgs(P43) + ". Lo strumento calcola il punteggio in entrambi i casi e, col tamponamento definito e il ramo del rinvio, mostra la raccomandazione accanto.");
+
+    /* limiti */
+    var lim = [];
+    lim.push("Il punteggio è <b>da consenso di esperti</b>" + pgs(ESC + "didascalia Fig. 12, p. 26") + ": non ha una validazione citata dalla fonte.");
+    lim.push("Nel paziente <b>instabile</b> non decide: si drena senza indugio" + pgs(ESC + "p. 63") + ".");
+    lim.push("«Categorie che contribuiscono»: lo strumento conta quelle con subtotale <b>positivo</b>. La fonte non dice come si conti una categoria con sole voci negative o a somma zero.");
+    lim.push("Dimensione del versamento (piccolo, moderato, ampio) e andamento (peggioramento rapido, evoluzione lenta) sono resi come scelte che si escludono: la fonte li elenca come voci separate e non lo dice, ma segnarli insieme non avrebbe senso clinico.");
+    lim.push("La fonte non dà i millimetri di «piccolo», «moderato», «ampio» nel punteggio; nella Fig. 19 «ampio» è <b>&gt;20 mm</b>" + pgs(ESC + "Fig. 19, p. 61") + ".");
+    lim.push("L'ipotensione è «pressione centrale &lt;95 mmHg», come nella fonte" + pgs(P26) + "; altrove il tamponamento acuto è descritto con PA &lt;90 mmHg" + pgs(ESC + "p. 62") + ". Lo strumento non converte.");
+    lim.push("Nessuna dose: gli antinfiammatori del ramo del rinvio stanno nello schema antinfiammatorio (Tab. 13, p. 40). I liquidi nell'attesa della pericardiocentesi: volume non riportato — " + DV + ".");
+    lim.push("Il limite di plausibilità del polso paradosso (0–60 mmHg) è dello strumento, non della fonte.");
+    el("limiti").innerHTML = "<li>" + lim.join("</li><li>") + "</li>";
+
+    /* barra */
+    function bar(id, k, t) { var b = el(id); b.className = "cat " + k; b.innerHTML = t; }
+    bar("barPunti", p.ok ? "kx" : (p.fuori ? "k2" : "kx"), p.ok ? totTxt(p) : (p.fuori ? "fuori dominio" : "—"));
+    var bt = { alto:["k4", "alto rischio"], basso:["k1", "non alto"], discorde:["k2", "letture discordi"] }[tr.esito];
+    if (s.instabile && bt) bt = ["kx", bt[1] + " · non decide"];
+    bar("barTriage", bt ? bt[0] : "kx", bt ? bt[1] : "—");
+    var bf = { subito:["k4", "drenare senza indugio"], chir:["k4", "drenaggio chirurgico"], pcc:["k4", "pericardiocentesi"], rinvio:["k1", "rinvio + antinfiammatori"], decidere:["k2", "da decidere"] }[pc.via];
+    bar("barFig", bf ? bf[0] : "kx", bf ? bf[1] : "—");
+    var brt = [];
+    if (rc.chir === "purulento" || (rc.chir === "nonfatt" && rc.pcc.length)) brt.push("drenaggio chirurgico I C");
+    else if (rc.pcc.length) brt.push("pericardiocentesi I C");
+    if (rc.finestra) brt.push("finestra I C");
+    bar("barRec", brt.length ? "k3" : "kx", brt.length ? brt.join(" · ") : "—");
+  }
+
+  document.addEventListener("input", disegna);
+  document.addEventListener("change", disegna);
+  el("azzera").addEventListener("click", function () {
+    var ins = document.querySelectorAll("input");
+    for (var i = 0; i < ins.length; i++) {
+      if (ins[i].type === "checkbox" || ins[i].type === "radio") ins[i].checked = false;
+      else ins[i].value = "";
+    }
+    disegna();
+    window.scrollTo(0, 0);
+  });
+
+  window.TAMP_MOTORE = { punteggio:punteggio, letture:letture, triage:triage, percorso:percorso, rec12:rec12 };
+  disegna();
+})();
+</script>
+<script data-iphone="web">
+// Solo da un indirizzo https, cioe' dalla pagina pubblicata: aperto come file
+// il tool non cerca ne' manifest ne' service worker, che accanto al file non
+// ci sono. Un errore qui non deve fermare niente: e' un di piu'.
+(function(){
+if(location.protocol!=="https:") return;
+try{
+  var t=document.getElementsByTagName("head")[0];
+  var m=document.createElement("link"); m.rel="manifest"; m.href="manifest.webmanifest";
+  var i=document.createElement("link"); i.rel="apple-touch-icon"; i.href="icona-180.png";
+  t.appendChild(m); t.appendChild(i);
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js")["catch"](function(){});
+}catch(e){}
+})();
+</script>
+<script data-iphone="fine">document.documentElement.className+=" motore-ok";</script>
+</body>
+</html>
